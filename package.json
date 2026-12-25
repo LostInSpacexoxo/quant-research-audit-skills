@@ -1,0 +1,57 @@
+{
+  "name": "quant-research-audit-skills",
+  "version": "0.1.0",
+  "description": "Quant research, paper-fill simulation and execution audit skills for ten exchange SDKs.",
+  "license": "MIT",
+  "author": "LostInSpacexoxo",
+  "repository": "github:LostInSpacexoxo/quant-research-audit-skills",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "types": "./dist/index.d.ts",
+  "bin": {
+    "quant-research-audit-skills": "dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "skills",
+    "mcp-configs"
+  ],
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "build": "tsc && node scripts/chmod-bin.mjs",
+    "test": "npm run build && node --import ./test/offline.mjs --test test/*.test.mjs",
+    "test:live": "node scripts/live.mjs",
+    "lint": "prettier --check .",
+    "verify:package": "node scripts/verify-package.mjs"
+  },
+  "dependencies": {
+    "@siebly/htx-api": "1.2.1",
+    "@siebly/hyperliquid-api": "1.2.0",
+    "@siebly/kraken-api": "1.3.1",
+    "binance": "3.9.0",
+    "bitget-api": "3.4.1",
+    "bybit-api": "4.10.2",
+    "coinbase-api": "1.6.0",
+    "decimal.js": "10.6.0",
+    "fs-native-extensions": "1.2.7",
+    "gateio-api": "1.9.0",
+    "kucoin-api": "2.8.1",
+    "okx-api": "3.4.0",
+    "csv-parse": "6.1.0",
+    "yaml": "2.8.4"
+  },
+  "devDependencies": {
+    "@types/node": "20.19.43",
+    "ethers": "6.18.0",
+    "typescript": "5.9.3",
+    "prettier": "3.8.3"
+  }
+}

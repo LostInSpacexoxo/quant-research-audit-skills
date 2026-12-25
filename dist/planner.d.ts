@@ -1,0 +1,36 @@
+import { type Book, type Candle, type Config, type Frame, type Plan, type Profile, type Rules, type Side } from './types.js';
+export declare function check(value: unknown, message: string): asserts value;
+export declare function finite(value: unknown, minimum?: number): number;
+export declare function positive(value: unknown): number;
+export declare function round(value: number, step: number, up?: boolean): number;
+export declare const defaults: {
+    readonly duration: 3600000;
+    readonly slices: 12;
+    readonly frame: 5;
+    readonly lookback: 86400000;
+    readonly mode: "vwap";
+    readonly participationPct: 5;
+    readonly maxParticipationPct: 10;
+    readonly maxNotionalUsd: 100;
+    readonly maxSliceNotionalUsd: 25;
+    readonly maxOpenOrders: 5;
+    readonly limitReference: "bbo";
+    readonly limitOffsetBps: 0;
+    readonly maxSlippageBps: 50;
+    readonly maxSpreadBps: 50;
+    readonly tif: "IOC";
+    readonly catchUp: false;
+};
+export declare function validate(c: Config): void;
+export declare function validateRules(r: Rules): void;
+export declare function buildVolumeProfile(candles: Candle[], frame?: Frame): Profile;
+export declare function planPovSlice(remaining: number, volume: number, participationPct: number, maxParticipationPct: number, step: number): number;
+export declare function mid(book: Book): number;
+export declare function limit(c: Config, book: Book, r: Rules): number;
+export declare function sweep(book: Book, side: Side, quantity: number, price: number): {
+    filled: number;
+    cost: number;
+    terminal: boolean;
+};
+export declare function bps(price: number, ref: number, side: Side): number;
+export declare function planVwapSchedule(c: Config, profile: Profile, rules: Rules, book: Book, recentVolume: number): Plan;
