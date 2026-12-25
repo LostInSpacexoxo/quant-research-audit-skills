@@ -232,7 +232,12 @@ function fixtures(exchange, spot, symbol) {
           base_currency_id: spot ? 'ETH' : '',
           future_product_details: spot
             ? undefined
-            : { contract_root_unit: 'ETH', perpetual_details: {}, contract_size: 0.01 },
+            : {
+                contract_root_unit: 'ETH',
+                funding_rate: '0.000005',
+                perpetual_details: {},
+                contract_size: 0.01,
+              },
           price_increment: 0.1,
           base_increment: 1,
           base_min_size: 1,
@@ -349,8 +354,24 @@ test('Coinbase discovers the ETH CDE product when base_currency_id is empty', as
   const product = {
     product_type: 'FUTURE',
     product_id: 'ETP-20DEC30-CDE',
+    display_name: 'ETH Perp',
     base_currency_id: '',
-    future_product_details: { contract_root_unit: 'ETH', perpetual_details: {} },
+    future_product_details: {
+      contract_root_unit: 'ETH',
+      funding_rate: '0.000005',
+      perpetual_details: {},
+    },
+  };
+  const expiring = {
+    product_type: 'FUTURE',
+    product_id: 'ET-29JAN27-CDE',
+    display_name: 'ETH 29-Jan 27',
+    base_currency_id: '',
+    future_product_details: {
+      contract_root_unit: 'ETH',
+      funding_rate: '',
+      perpetual_details: {},
+    },
   };
   const client = {
     getPublicProducts: async (p) => {
@@ -359,6 +380,7 @@ test('Coinbase discovers the ETH CDE product when base_currency_id is empty', as
         products: [
           { ...product, is_disabled: true },
           { ...product, future_product_details: {} },
+          expiring,
           product,
         ],
       };

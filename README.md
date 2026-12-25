@@ -120,6 +120,52 @@ const report = reconcileFills(await readFills('fills.jsonl'), '2500');
 console.log(report.positions);
 ```
 
+## Verified live output (25 Dec 2026, keyless)
+
+`QUANT_SKILLS_LIVE_DATA=1 npm run test:live` passed across all 10 spot and 10 perpetual venues (`complete: true`, 0 missing bars, 0 invalid bars).
+
+```sh
+quant-research-audit-skills candle-audit --symbol ETH --market perp --limit 4
+```
+
+| Venue       | Resolved symbol | Bars | Missing | Candle VWAP |
+| ----------- | --------------- | ---- | ------- | ----------- |
+| gateio      | ETH_USDT        | 4/4  | 0       | 1584.19     |
+| kucoin      | ETHUSDTM        | 4/4  | 0       | 1588.61     |
+| coinbase    | ETP-20DEC30-CDE | 4/4  | 0       | 1581.77     |
+| hyperliquid | ETH             | 4/4  | 0       | 1585.77     |
+| kraken      | PF_ETHUSD       | 4/4  | 0       | 1589.00     |
+| htx         | ETH-USDT        | 4/4  | 0       | 1585.29     |
+| binance     | ETHUSDT         | 4/4  | 0       | 1586.43     |
+| bybit       | ETHUSDT         | 4/4  | 0       | 1586.29     |
+| okx         | ETH-USDT-SWAP   | 4/4  | 0       | 1585.79     |
+| bitget      | ETHUSDT         | 4/4  | 0       | 1585.13     |
+
+```sh
+quant-research-audit-skills paper-sim --exchange bybit --market perp --symbol ETH --side buy --notional-usd 75 --dry-run
+```
+
+```json
+{
+  "dryRun": true,
+  "exchange": "bybit",
+  "market": "perp",
+  "symbol": "ETHUSDT",
+  "side": "buy",
+  "quote": "USDT",
+  "notional": 75,
+  "baseQuantity": 0.04,
+  "filledNotional": 63.0168,
+  "fillVwap": 1575.42,
+  "midpoint": 1575.415,
+  "slippageBps": 0.03173766912389908,
+  "feeBps": 10,
+  "feeCost": 0.0630168,
+  "unfilledNotional": 11.9832,
+  "insufficientDepth": false
+}
+```
+
 ## Verification
 
 ```sh

@@ -104,10 +104,18 @@ export function coinbase(instrument: Instrument, o: Options): Adapter {
 
 type Product = Awaited<ReturnType<CBAdvancedTradeClient['getPublicProduct']>>;
 function isCde(product: Product) {
+  const details = product.future_product_details as
+    | (Product['future_product_details'] & { funding_rate?: string })
+    | undefined;
+  const hasFundingRate =
+    typeof details?.funding_rate === 'string' && details.funding_rate.trim() !== '';
+  const hasPerpName =
+    typeof product.display_name === 'string' && /\bperp\b/i.test(product.display_name);
   return (
     product.product_type === 'FUTURE' &&
     product.product_id.endsWith('-CDE') &&
-    !!product.future_product_details?.perpetual_details &&
+    !!details?.perpetual_details &&
+    (hasFundingRate || hasPerpName) &&
     !product.is_disabled &&
     !product.trading_disabled &&
     !product.cancel_only
