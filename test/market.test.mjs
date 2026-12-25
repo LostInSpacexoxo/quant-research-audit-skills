@@ -288,7 +288,7 @@ for (const exchange of exchanges)
       );
       const r = await a.rules(),
         b = await a.book(r),
-        cs = await a.candles(1, time, time + 60000, r);
+        cs = await a.candles(60, time, time + 3600000, r);
       const scale =
         !spot && ['coinbase', 'gateio', 'kucoin', 'okx', 'kraken', 'htx'].includes(exchange)
           ? 0.01

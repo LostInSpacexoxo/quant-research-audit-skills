@@ -102,7 +102,8 @@ export function kraken(instrument: Instrument, o: Options): Adapter {
     candles: paginate(async (frame, start, end, r) => {
       if (spot) {
         const rows = Object.values(
-          (await s.getCandles({ pair, interval: frame, since: sec(start) })).result,
+          (await s.getCandles({ pair, interval: frame, since: Math.max(0, sec(start) - 1) }))
+            .result,
         ).find(Array.isArray);
         check(rows, 'Missing Kraken OHLC');
         return rows.map((x) => candle(Number(x[0]) * 1000, x[1], x[2], x[3], x[4], x[6]));

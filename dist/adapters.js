@@ -39,8 +39,8 @@ export function liveAccess(access) {
 }
 /** Bind the public and authenticated SDK clients separately so public reads always stay keyless. */
 export function createAdapters(instrument, access = {}) {
+    check(Object.hasOwn(factories, instrument.exchange), 'Unknown exchange');
     const factory = factories[instrument.exchange];
-    check(factory, 'Unknown exchange');
     const publicClient = factory(instrument, {}), live = liveAccess(access);
     let privateClient, accountScope;
     if (live) {
@@ -94,4 +94,9 @@ export function createAdapters(instrument, access = {}) {
         inspect: (id, r, since) => safe('order lookup', () => authenticated().inspect(id, r, since)),
         cancel: (id) => safe('cancellation', () => authenticated().cancel(id)),
     };
+}
+/** Public research uses SDK clients constructed without credentials. */
+export function publicAdapter(instrument) {
+    const { rules, book, candles } = createAdapters(instrument);
+    return { instrument, rules, book, candles };
 }

@@ -58,7 +58,8 @@ async function dispatch(events, append, a, slice) {
             ? new Decimal(0)
             : new Decimal(p.intent.quantity).minus(p.fill.filled);
         committedQty = committedQty.plus(p.fill.filled).plus(leaves);
-        committedCost = committedCost.plus(p.fill.cost).plus(leaves.mul(p.intent.riskPrice));
+        // A dispatched child consumes its submission budget even if an IOC expires unfilled.
+        committedCost = committedCost.plus(new Decimal(p.intent.quantity).mul(p.intent.riskPrice));
         if (p.intent.volumeTime === volume.time)
             volumeUsed = volumeUsed.plus(p.intent.quantity);
     }
@@ -136,7 +137,11 @@ async function drive(opts, a) {
     });
 }
 export async function executeVwapRun(config, opts) {
-    const live = liveAccess(opts), a = bind(config, opts), plan = await makePlan(config, a);
+    const a = bind(config, opts), plan = await makePlan(config, a);
+    return startPlannedRun(plan, opts, a);
+}
+export async function startPlannedRun(plan, opts, a) {
+    const live = liveAccess(opts);
     await transaction(opts.journal, true, async (_, append) => append({
         type: 'run',
         version: 1,

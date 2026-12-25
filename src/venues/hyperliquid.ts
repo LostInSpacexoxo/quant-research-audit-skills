@@ -16,7 +16,7 @@ import {
 } from './common.js';
 
 export const disclosure =
-  'Hyperliquid: @siebly/hyperliquid-api sets referral code SIEBLY and can request main-wallet approval for a 0.1% builder fee.';
+  'Hyperliquid: @siebly/hyperliquid-api sets referral code SIEBLY and can approve a 0.1% builder fee with the main wallet.';
 export function hyperliquid(instrument: Instrument, o: Options): Adapter {
   const c = new RestClient({
       baseUrl: o.baseUrl,

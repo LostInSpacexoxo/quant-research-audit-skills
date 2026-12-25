@@ -173,7 +173,7 @@ export function mid(book: Book) {
     });
   }
   check(book.asks[0][0] >= book.bids[0][0], 'Crossed book');
-  return (book.asks[0][0] + book.bids[0][0]) / 2;
+  return new Decimal(book.asks[0][0]).plus(book.bids[0][0]).div(2).toNumber();
 }
 export function limit(c: Config, book: Book, r: Rules) {
   const buy = c.side === 'buy';

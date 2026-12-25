@@ -49,8 +49,8 @@ export function liveAccess(access: Access) {
 }
 /** Bind the public and authenticated SDK clients separately so public reads always stay keyless. */
 export function createAdapters(instrument: Instrument, access: Access = {}): Adapter {
+  check(Object.hasOwn(factories, instrument.exchange), 'Unknown exchange');
   const factory = factories[instrument.exchange];
-  check(factory, 'Unknown exchange');
   const publicClient = factory(instrument, {}),
     live = liveAccess(access);
   let privateClient: Adapter | undefined, accountScope: string | undefined;
@@ -106,4 +106,10 @@ export function createAdapters(instrument: Instrument, access: Access = {}): Ada
     inspect: (id, r, since) => safe('order lookup', () => authenticated().inspect(id, r, since)),
     cancel: (id) => safe('cancellation', () => authenticated().cancel(id)),
   };
+}
+
+/** Public research uses SDK clients constructed without credentials. */
+export function publicAdapter(instrument: Instrument) {
+  const { rules, book, candles } = createAdapters(instrument);
+  return { instrument, rules, book, candles };
 }

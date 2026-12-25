@@ -97,12 +97,12 @@ export function paginate(page: Page, count = 200): Page {
       'Invalid candle window',
     );
     const step = frame * 60000,
-      rows = new Map<number, Candle>();
+      rows: Candle[] = [];
     for (let from = Math.floor(start / step) * step; from < end; from += count * step) {
       const until = Math.min(end, from + count * step);
       for (const row of await page(frame, from, until - 1, r))
-        if (row.time >= start && row.time + step <= end) rows.set(row.time, row);
+        if (row.time >= Math.max(start, from) && row.time + step <= until) rows.push(row);
     }
-    return [...rows.values()].sort((a, b) => a.time - b.time);
+    return rows.sort((a, b) => a.time - b.time);
   };
 }

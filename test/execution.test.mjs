@@ -233,3 +233,22 @@ test('VWAP catch-up reallocates a partial fill within the slice notional cap', a
   assert.deepEqual(sent, ['4', '5']);
   assert.equal(x.remainingQty, 2);
 });
+test('an expired child still consumes its dispatched USD budget', async (t) => {
+  const { c, a, live, clock } = await setup(t, {
+    quantity: 8,
+    slices: 2,
+    duration: 2000,
+    catchUp: true,
+    maxNotionalUsd: 16,
+  });
+  const sent = [];
+  a.openOrderCount = async () => 0;
+  a.place = async (o) => {
+    sent.push(Number(o.quantity) * Number(o.price));
+    clock.now += 1000;
+    return String(sent.length);
+  };
+  a.inspect = async () => ({ filled: 0, cost: 0, terminal: true });
+  await executeVwapRun(c, live);
+  assert.deepEqual(sent, [8, 8]);
+});

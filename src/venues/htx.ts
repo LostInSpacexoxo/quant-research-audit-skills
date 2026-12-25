@@ -14,20 +14,8 @@ import {
   scaled,
   type Options,
 } from './common.js';
-class HistoricalHtxSpot extends SpotClient {
-  getHistoricalCandles(params: {
-    symbol: string;
-    period: string;
-    from: number;
-    to: number;
-    size: number;
-  }) {
-    return this.get('/market/history/candles', params) as ReturnType<SpotClient['getKlines']>;
-  }
-}
-
 export function htx(instrument: Instrument, o: Options): Adapter {
-  const s = new HistoricalHtxSpot(o),
+  const s = new SpotClient(o),
     f = new FuturesClient(o),
     symbol = instrument.symbol,
     spot = instrument.market === 'spot',
@@ -56,20 +44,38 @@ export function htx(instrument: Instrument, o: Options): Adapter {
       return book(b.bids, b.asks, r.contractSize);
     },
     candles: paginate(async (frame, start, end) => {
-      const period = frame === 1440 ? '1day' : frame === 240 ? '4hour' : (`${frame}min` as const);
+      // Build UTC days from complete four-hour buckets. Venue daily boundaries can use UTC+8.
+      const nativeFrame = frame === 1440 ? 240 : frame;
+      const period = nativeFrame === 240 ? '4hour' : (`${nativeFrame}min` as const);
       const rows = (
         spot
-          ? await s.getHistoricalCandles({
+          ? await s.getKlines({
               symbol,
               period,
-              from: sec(start),
-              to: sec(end),
-              size: Math.ceil((end - start + 1) / (frame * 60000)),
+              size: Math.min(2000, Math.ceil((Date.now() - start) / (nativeFrame * 60000)) + 1),
             })
           : await f.getLinearSwapKlines({ ...p, period, from: sec(start), to: sec(end) })
-      ).data;
-      return rows.map((x) => candle(x.id * 1000, x.open, x.high, x.low, x.close, x.amount));
-    }, 2000),
+      ).data.map((x) => candle(x.id * 1000, x.open, x.high, x.low, x.close, x.amount));
+      if (frame !== 1440) return rows;
+      const byTime = new Map(rows.map((row) => [row.time, row]));
+      const days = [];
+      for (let t = start; t <= end; t += 86400000) {
+        const parts = Array.from({ length: 6 }, (_, i) => byTime.get(t + i * 14400000));
+        if (parts.every((b): b is NonNullable<typeof b> => b !== undefined)) {
+          days.push(
+            candle(
+              t,
+              parts[0].open,
+              Math.max(...parts.map((b) => b.high)),
+              Math.min(...parts.map((b) => b.low)),
+              parts[5].close,
+              parts.reduce((sum, b) => sum + b.volume, 0),
+            ),
+          );
+        }
+      }
+      return days;
+    }, 300),
     async openOrderCount() {
       if (spot) {
         const rows = (await s.getOpenOrders({ symbol, 'account-id': account, size: 500 })).data;

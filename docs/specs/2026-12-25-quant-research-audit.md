@@ -15,3 +15,7 @@ All six commands work from the installed bin. Each venue has candle, depth, sizi
 ## Test plan
 
 Exercise SDK requests with network-disabled fixtures including signed attribution, mathematical edge cases, filesystem safety, CLI and journal behavior. Run typecheck, build, Prettier, Node tests and a clean tarball installation. Verify the opt-in live runner exits 2 with opt-in unset. Leave production untouched.
+
+## Interface decisions
+
+Skill installation previews by default and copies on `--apply`. The library exposes keyless adapters for research and journaled entry points for execution. The one-hour VWAP schedule uses a 24-hour volume profile. Submitted children consume the run's USD budget even when they expire. Reconciliation accepts the companion ledger's linear market alias, separates fee currencies and uses venue marks for perpetuals and a labeled midpoint for spot.

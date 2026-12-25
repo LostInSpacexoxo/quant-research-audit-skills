@@ -2,7 +2,7 @@ import { RestClient } from '@siebly/hyperliquid-api';
 import { Decimal } from 'decimal.js';
 import { check } from '../planner.js';
 import { bars, book, candle, fill, numericId, orderId, paginate, rules, unit, } from './common.js';
-export const disclosure = 'Hyperliquid: @siebly/hyperliquid-api sets referral code SIEBLY and can request main-wallet approval for a 0.1% builder fee.';
+export const disclosure = 'Hyperliquid: @siebly/hyperliquid-api sets referral code SIEBLY and can approve a 0.1% builder fee with the main wallet.';
 export function hyperliquid(instrument, o) {
     const c = new RestClient({
         baseUrl: o.baseUrl,

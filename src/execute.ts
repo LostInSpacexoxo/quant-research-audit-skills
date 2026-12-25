@@ -5,7 +5,7 @@ import { createAdapters, liveAccess, type Access } from './adapters.js';
 import { readJournal, replay, summary, transaction, validateFill, type Entry } from './journal.js';
 import { makePlan, readVolume } from './market.js';
 import { bps, check, limit, mid, planPovSlice, sweep, validateRules } from './planner.js';
-import type { Adapter, Config } from './types.js';
+import type { Adapter, Config, Plan } from './types.js';
 
 export interface RunOptions extends Access {
   journal: string;
@@ -80,7 +80,8 @@ async function dispatch(events: Entry[], append: Append, a: Adapter, slice: numb
       ? new Decimal(0)
       : new Decimal(p.intent.quantity).minus(p.fill.filled);
     committedQty = committedQty.plus(p.fill.filled).plus(leaves);
-    committedCost = committedCost.plus(p.fill.cost).plus(leaves.mul(p.intent.riskPrice));
+    // A dispatched child consumes its submission budget even if an IOC expires unfilled.
+    committedCost = committedCost.plus(new Decimal(p.intent.quantity).mul(p.intent.riskPrice));
     if (p.intent.volumeTime === volume.time) volumeUsed = volumeUsed.plus(p.intent.quantity);
   }
   const participation =
@@ -185,9 +186,12 @@ async function drive(opts: RunOptions, a: Adapter) {
   });
 }
 export async function executeVwapRun(config: Config, opts: RunOptions) {
-  const live = liveAccess(opts),
-    a = bind(config, opts),
+  const a = bind(config, opts),
     plan = await makePlan(config, a);
+  return startPlannedRun(plan, opts, a);
+}
+export async function startPlannedRun(plan: Plan, opts: RunOptions, a: Adapter) {
+  const live = liveAccess(opts);
   await transaction(opts.journal, true, async (_, append) =>
     append({
       type: 'run',

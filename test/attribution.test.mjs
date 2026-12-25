@@ -22,7 +22,7 @@ const linearResponses = {
   kraken: { result: 'success', sendStatus: { status: 'placed', order_id: '17' } },
   htx: { status: 'ok', data: { order_id_str: '17' } },
 };
-function hyperResponse(b) {
+function hyperResponse(b, approved) {
   if (b.type)
     return {
       allPerpMetas: [meta],
@@ -36,7 +36,7 @@ function hyperResponse(b) {
       },
       perpDexs: [null],
       userRole: { role: 'user' },
-      maxBuilderFee: 100,
+      maxBuilderFee: approved ? 100 : 0,
     }[b.type];
   if (b.action?.type === 'order')
     return {
@@ -46,9 +46,17 @@ function hyperResponse(b) {
   return { status: 'ok', response: { type: 'default' } };
 }
 for (const venue of [...Object.keys(responses), 'hyperliquid']) {
-  for (const market of ['spot', 'perp'])
+  for (const { market, approved } of [
+    { market: 'spot', approved: true },
+    { market: 'perp', approved: true },
+    ...(venue === 'hyperliquid' ? [{ market: 'perp', approved: false }] : []),
+  ])
     test(
-      venue + ' ' + market + ' SDK sends a signed attributed limit order to loopback',
+      venue +
+        ' ' +
+        market +
+        (approved ? '' : ' awaiting builder approval') +
+        ' SDK sends a signed attributed limit order to loopback',
       async (t) => {
         const requests = [];
         const server = createServer(async (req, res) => {
@@ -68,7 +76,7 @@ for (const venue of [...Object.keys(responses), 'hyperliquid']) {
           res.end(
             JSON.stringify(
               venue === 'hyperliquid'
-                ? hyperResponse(body)
+                ? hyperResponse(body, approved)
                 : (market === 'spot' ? responses : linearResponses)[venue],
             ),
           );
@@ -163,14 +171,20 @@ for (const venue of [...Object.keys(responses), 'hyperliquid']) {
             assert.ok(h['access-sign']);
             break;
           case 'hyperliquid': {
-            assert.deepEqual(b.action.builder, {
+            const builder = {
               b: '0x72f1ad41b790228c4bc4c08eb1e007bf6e4448c2',
               f: 100,
-            });
+            };
+            if (approved || b.action.builder) assert.deepEqual(b.action.builder, builder);
             assert.match(b.signature.r, /^0x[0-9a-f]{64}$/);
             const referral = requests.find((x) => x.body.action?.type === 'setReferrer');
             assert.equal(referral.body.action.code, 'SIEBLY');
             assert.ok(referral.body.signature.s);
+            if (approved) break;
+            const approval = requests.find((x) => x.body.action?.type === 'approveBuilderFee');
+            assert.equal(approval.body.action.maxFeeRate, '0.1%');
+            assert.equal(approval.body.action.builder, builder.b);
+            assert.ok(approval.body.signature.s);
             break;
           }
         }
