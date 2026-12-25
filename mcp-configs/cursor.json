@@ -1,0 +1,16 @@
+{
+  "mcpServers": {
+    "ohlcv-research-mcp": {
+      "command": "npx",
+      "args": ["-y", "github:LostInSpacexoxo/ohlcv-research-mcp", "--stdio"]
+    },
+    "paper-trading-mcp": {
+      "command": "npx",
+      "args": ["-y", "github:LostInSpacexoxo/paper-trading-mcp", "--stdio"]
+    },
+    "multi-exchange-trading-mcp": {
+      "command": "npx",
+      "args": ["-y", "github:LostInSpacexoxo/multi-exchange-trading-mcp", "--stdio"]
+    }
+  }
+}

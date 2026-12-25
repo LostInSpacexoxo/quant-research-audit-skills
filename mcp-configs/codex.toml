@@ -1,0 +1,11 @@
+[mcp_servers."ohlcv-research-mcp"]
+command = "npx"
+args = ["-y", "github:LostInSpacexoxo/ohlcv-research-mcp", "--stdio"]
+
+[mcp_servers."paper-trading-mcp"]
+command = "npx"
+args = ["-y", "github:LostInSpacexoxo/paper-trading-mcp", "--stdio"]
+
+[mcp_servers."multi-exchange-trading-mcp"]
+command = "npx"
+args = ["-y", "github:LostInSpacexoxo/multi-exchange-trading-mcp", "--stdio"]
