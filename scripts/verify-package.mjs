@@ -10,7 +10,7 @@ const npm = (args, cwd) =>
   execFileSync(process.execPath, [process.env.npm_execpath, ...args], {
     cwd,
     encoding: 'utf8',
-    env: { ...process.env, npm_config_cache: process.env.npm_config_cache || join(tmp, 'cache') },
+    env: { ...process.env, npm_config_cache: join(tmp, 'cache') },
   });
 try {
   const [pack] = JSON.parse(npm(['pack', '--json', '--pack-destination', tmp], root));
